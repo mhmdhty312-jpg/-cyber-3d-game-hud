@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>واجهة تحكم مستقبلية</title>
+  <style>
+    :root {
+      --neon-cyan: #00f5ff;
+      --neon-green: #00ff9d;
+      --neon-red: #ff2a6d;
+      --neon-amber: #ffd000;
+      --neon-purple: #b537f2;
+      --glass-bg: rgba(6, 16, 28, 0.52);
+      --glass-hover: rgba(0, 245, 255, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #07111e;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #e6ffff;
+    }
+
+    #game-viewport {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(0, 245, 255, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(0, 255, 157, 0.12), transparent 50%),
+        linear-gradient(165deg, #07111e 0%, #0d2238 55%, #071320 100%);
+      transform-origin: top left;
+    }
+
+    #game-viewport.forced-landscape {
+      width: 100vh;
+      height: 100vw;
+      transform: rotate(90deg) translateY(-100%);
+    }
+
+    #game-viewport::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 245, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 245, 255, 0.05) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none;
+    }
+
+    /* شاشة ما قبل التحميل */
+    #preloader {
+      position: absolute;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 16px 24px;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(181, 55, 242, 0.35), transparent 60%),
+        linear-gradient(160deg, #120726 0%, #091428 60%, #050a14 100%);
+      overflow: hidden;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    #preloader.done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #preloader-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      z-index: 1;
+    }
+
+    #preloader-bg:not([src]),
+    #preloader-bg[src=""] {
+      display: none;
+    }
+
+    #preloader-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(6, 8, 22, 0.08) 0%,
+        rgba(6, 8, 22, 0.28) 55%,
+        rgba(5, 8, 20, 0.88) 100%
+      );
+      z-index: 2;
+    }
+
+    #preloader-ui {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(8, 14, 28, 0.82);
+      border: 1.5px solid rgba(255, 208, 0, 0.75);
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: 0 0 24px rgba(181, 55, 242, 0.4);
+    }
+
+    #preloader-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: bold;
+      color: #fff3b0;
+    }
+
+    #progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(0, 245, 255, 0.45);
+      overflow: hidden;
+    }
+
+    #progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--neon-amber), var(--neon-purple), var(--neon-cyan));
+      animation: fillBar 2s linear forwards;
+    }
+
+    @keyframes fillBar {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+
+    #preloader-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 2px;
+    }
+
+    #btn-enter-now {
+      background: rgba(0, 255, 157, 0.22);
+      border: 1px solid var(--neon-green);
+      color: #e6ffff;
+      border-radius: 10px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #hud {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud-item {
+      pointer-events: auto;
+      position: absolute;
+      transition: box-shadow 0.14s ease, transform 0.08s ease, border-color 0.14s ease;
+    }
+
+    .btn {
+      border-radius: 50%;
+      background: var(--glass-bg);
+      border: 1.5px solid rgba(0, 245, 255, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow:
+        0 0 12px rgba(0, 245, 255, 0.22),
+        inset 0 0 10px rgba(0, 245, 255, 0.12);
+    }
+
+    .btn:active, .btn.pressed {
+      transform: scale(0.92);
+      background: var(--glass-hover);
+      border-color: var(--neon-green);
+    }
+
+    .btn svg {
+      width: 55%;
+      height: 55%;
+      fill: #eaffff;
+      stroke: #eaffff;
+    }
+
+    .btn img.custom-icon {
+      width: 86%;
+      height: 86%;
+      object-fit: contain;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    #game-viewport.editing .hud-item {
+      outline: 1.5px dashed var(--neon-amber);
+      cursor: grab;
+    }
+
+    #game-viewport.editing .hud-item.selected {
+      outline: 2.5px solid var(--neon-green);
+      z-index: 25;
+    }
+
+    #minimap {
+      top: 12px;
+      left: 14px;
+      width: 102px;
+      height: 102px;
+      border-radius: 50%;
+      border: 2px solid var(--neon-cyan);
+      background: rgba(5, 18, 30, 0.84);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    #minimap.expanded {
+      top: 50% !important;
+      left: 50% !important;
+      transform: translate(-50%, -50%);
+      width: 240px !important;
+      height: 240px !important;
+      border-radius: 18px;
+      border-color: var(--neon-green);
+      background: rgba(5, 16, 28, 0.94);
+      z-index: 35;
+    }
+
+    #player-dot {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--neon-green);
+      border: 2px solid #ffffff;
+      transform: translate(-50%, -50%);
+      left: 50%;
+      top: 50%;
+    }
+
+    #waypoint-pin {
+      position: absolute;
+      display: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--neon-amber);
+      border: 2px solid #ffffff;
+      transform: translate(-50%, -50%);
+    }
+
+    #joystick-zone {
+      bottom: 24px;
+      left: 28px;
+      width: 114px;
+      height: 114px;
+      border-radius: 50%;
+      background: rgba(0, 245, 255, 0.08);
+      border: 1.5px solid rgba(0, 245, 255, 0.55);
+    }
+
+    #joystick-knob {
+      position: absolute;
+      width: 40%;
+      height: 40%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(0, 255, 157, 0.85), rgba(0, 245, 255, 0.45));
+      border: 1.5px solid #ffffff;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    #btn-fire {
+      width: 78px;
+      height: 78px;
+      bottom: 24px;
+      right: 28px;
+      background: rgba(255, 190, 11, 0.18);
+      border-color: var(--neon-amber);
+    }
+
+    #btn-aim {
+      width: 52px;
+      height: 52px;
+      bottom: 112px;
+      right: 34px;
+      border-color: var(--neon-cyan);
+    }
+
+    #btn-jump {
+      width: 56px;
+      height: 56px;
+      bottom: 30px;
+      right: 116px;
+      border-color: var(--neon-green);
+    }
+
+    #btn-crouch {
+      width: 52px;
+      height: 52px;
+      bottom: 28px;
+      right: 182px;
+      border-color: var(--neon-cyan);
+    }
+
+    #btn-emote {
+      width: 46px;
+      height: 46px;
+      top: 14px;
+      left: 132px;
+      border-color: var(--neon-amber);
+    }
+
+    #btn-car {
+      display: none;
+      width: 56px;
+      height: 56px;
+      bottom: 114px;
+      right: 112px;
+      background: rgba(0, 255, 157, 0.24);
+      border-color: var(--neon-green);
+    }
+
+    #emote-menu {
+      pointer-events: auto;
+      display: none;
+      position: absolute;
+      top: 68px;
+      left: 132px;
+      background: rgba(6, 16, 28, 0.9);
+      border: 1.5px solid var(--neon-cyan);
+      border-radius: 14px;
+      padding: 8px;
+      gap: 8px;
+      z-index: 30;
+    }
+
+    #emote-menu.open {
+      display: flex;
+    }
+
+    .emote-item {
+      background: rgba(0, 245, 255, 0.12);
+      border: 1px solid rgba(0, 245, 255, 0.45);
+      color: #e6ffff;
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    #top-bar {
+      pointer-events: auto;
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      z-index: 40;
+    }
+
+    .pill {
+      background: rgba(6, 16, 28, 0.72);
+      border: 1px solid rgba(0, 245, 255, 0.5);
+      color: #e6ffff;
+      border-radius: 14px;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: rgba(0, 255, 157, 0.22);
+      border-color: var(--neon-green);
+      color: #b8ffe4;
+    }
+
+    #editor-panel {
+      pointer-events: auto;
+      display: none;
+      position: absolute;
+      top: 50px;
+      right: 12px;
+      background: rgba(6, 16, 28, 0.92);
+      border: 1.5px solid var(--neon-cyan);
+      border-radius: 14px;
+      padding: 8px 12px;
+      gap: 8px;
+      align-items: center;
+      z-index: 40;
+      font-size: 12px;
+    }
+
+    #editor-panel.open {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    #editor-panel button {
+      background: rgba(0, 245, 255, 0.14);
+      border: 1px solid rgba(0, 245, 255, 0.45);
+      color: #e6ffff;
+      border-radius: 9px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    #debug-bar {
+      pointer-events: auto;
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      background: rgba(6, 16, 28, 0.68);
+      border: 1px solid rgba(0, 245, 255, 0.35);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      z-index: 20;
+    }
+
+    #debug-bar button {
+      background: rgba(0, 245, 255, 0.15);
+      color: #e6ffff;
+      border: 1px solid rgba(0, 245, 255, 0.45);
+      border-radius: 12px;
+      padding: 4px 12px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="game-viewport">
+    <div id="preloader" aria-label="جاري تحميل اللعبة">
+      <img id="preloader-bg" alt="" />
+      <div id="preloader-scrim"></div>
+      <div id="preloader-ui">
+        <div id="preloader-header">
+          <span id="preloader-text">جاري تجهيز موارد اللعبة...</span>
+          <span id="preloader-percent">0%</span>
+        </div>
+        <div id="progress-track">
+          <div id="progress-fill"></div>
+        </div>
+        <div id="preloader-actions">
+          <button id="btn-enter-now" type="button">دخول مباشر ▶</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="top-bar">
+      <div id="status-badge" class="pill">الحالة: جاهز</div>
+      <button id="btn-edit-mode" class="pill">✏️ تعديل الأزرار</button>
+    </div>
+
+    <div id="editor-panel">
+      <span id="selected-label">اختر زراً لسحبه أو تكبيره</span>
+      <button id="btn-size-up">تكبير +</button>
+      <button id="btn-size-down">تصغير -</button>
+      <button id="btn-save-layout">💾 حفظ</button>
+      <button id="btn-reset-layout">↺ استعادة الافتراضي</button>
+    </div>
+
+    <div id="hud">
+      <div id="minimap" class="hud-item" data-label="الخريطة" title="المس لتكبير الخريطة وتحديد وجهة">
+        <div id="player-dot"></div>
+        <div id="waypoint-pin"></div>
+      </div>
+
+      <button id="btn-emote" class="hud-item btn" data-label="زر الرقصات" aria-label="الرقصات">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke-width="2"/><circle cx="9" cy="10" r="1.4"/><circle cx="15" cy="10" r="1.4"/><path d="M8.5 14.5c1 1.8 2.3 2.5 3.5 2.5s2.5-.7 3.5-2.5" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+
+      <div id="emote-menu">
+        <button class="emote-item" data-emote="رقصة النصر">💃 النصر</button>
+        <button class="emote-item" data-emote="تحية">🫡 تحية</button>
+        <button class="emote-item" data-emote="تصفيق">👏 تصفيق</button>
+      </div>
+
+      <div id="joystick-zone" class="hud-item" data-label="عصا الحركة">
+        <div id="joystick-knob"></div>
+      </div>
+
+      <button id="btn-car" class="hud-item btn" data-label="زر السيارة" aria-label="دخول السيارة">
+        <svg viewBox="0 0 24 24"><path d="M5 13l1.5-4.5A2 2 0 0 1 8.4 7h7.2a2 2 0 0 1 1.9 1.5L19 13h1a1 1 0 0 1 1 1v4h-2v-1H5v1H3v-4a1 1 0 0 1 1-1h1zm2.3-4.5L6.2 12h11.6l-1.1-3.5H7.3zM7.5 15a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm9 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/></svg>
+      </button>
+
+      <button id="btn-crouch" class="hud-item btn" data-label="زر الانبطاح" aria-label="انبطاح">
+        <img class="custom-icon" src="https://i.ibb.co/BHgrtq5z/file-000000007df482108a7a954fba4c4431.png" alt="انبطاح" />
+      </button>
+
+      <button id="btn-jump" class="hud-item btn" data-label="زر القفز" aria-label="قفز">
+        <img class="custom-icon" src="https://i.ibb.co/SD1mWxV5/file-0000000042508210869331c70a8cb820.png" alt="قفز" />
+      </button>
+
+      <button id="btn-aim" class="hud-item btn" data-label="زر التصويب" aria-label="تصويب">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="none" stroke-width="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+
+      <button id="btn-fire" class="hud-item btn" data-label="زر إطلاق النار" aria-label="إطلاق النار">
+        <img class="custom-icon" src="https://i.ibb.co/xtQrCYXc/1796862192384.png" alt="إطلاق النار" />
+      </button>
+    </div>
+
+    <div id="debug-bar">
+      <button id="toggle-car-proximity">محاكاة: اقتراب سيارة</button>
+    </div>
+  </div>
+
+  <script>
+    const SPLASH_IMAGE_URL = "";
+
+    const STORAGE_KEY = 'cyber_game_hud_v3';
+    const viewport = document.getElementById('game-viewport');
+    const preloader = document.getElementById('preloader');
+    const preloaderBg = document.getElementById('preloader-bg');
+    const preloaderText = document.getElementById('preloader-text');
+    const preloaderPercent = document.getElementById('preloader-percent');
+    const progressFill = document.getElementById('progress-fill');
+    const enterNowBtn = document.getElementById('btn-enter-now');
+    const statusBadge = document.getElementById('status-badge');
+    const editModeBtn = document.getElementById('btn-edit-mode');
+    const editorPanel = document.getElementById('editor-panel');
+    const selectedLabel = document.getElementById('selected-label');
+    const carBtn = document.getElementById('btn-car');
+    const fireBtn = document.getElementById('btn-fire');
+    const emoteBtn = document.getElementById('btn-emote');
+    const emoteMenu = document.getElementById('emote-menu');
+    const minimap = document.getElementById('minimap');
+    const pin = document.getElementById('waypoint-pin');
+
+    if (SPLASH_IMAGE_URL) {
+      preloaderBg.src = SPLASH_IMAGE_URL;
+      preloaderBg.onerror = () => preloaderBg.removeAttribute('src');
+    }
+
+    let isEditing = false;
+    let selectedEl = null;
+    let nearCar = false;
+    let inCar = false;
+    let isForcedRotated = false;
+    let loaderFinished = false;
+
+    function setStatus(text) {
+      statusBadge.textContent = 'الحالة: ' + text;
+    }
+
+    function finishPreloader() {
+      if (loaderFinished) return;
+      loaderFinished = true;
+      progressFill.style.animation = 'none';
+      progressFill.style.width = '100%';
+      preloaderPercent.textContent = '100%';
+      preloaderText.textContent = 'اكتمل التحميل';
+      preloader.classList.add('done');
+    }
+
+    enterNowBtn.addEventListener('click', finishPreloader);
+    progressFill.addEventListener('animationend', () => setTimeout(finishPreloader, 150));
+
+    let pct = 0;
+    const pctTimer = setInterval(() => {
+      if (loaderFinished) {
+        clearInterval(pctTimer);
+        return;
+      }
+      pct = Math.min(100, pct + 25);
+      preloaderPercent.textContent = pct + '%';
+      if (pct >= 100) {
+        clearInterval(pctTimer);
+        setTimeout(finishPreloader, 200);
+      }
+    }, 500);
+
+    function applyForcedLandscape() {
+      const portrait = window.innerHeight > window.innerWidth;
+      isForcedRotated = portrait;
+      viewport.classList.toggle('forced-landscape', portrait);
+    }
+
+    function toLocalPoint(clientX, clientY) {
+      if (!isForcedRotated) return { x: clientX, y: clientY };
+      return { x: clientY, y: window.innerWidth - clientX };
+    }
+
+    function getViewportSize() {
+      if (!isForcedRotated) return { width: window.innerWidth, height: window.innerHeight };
+      return { width: window.innerHeight, height: window.innerWidth };
+    }
+
+    applyForcedLandscape();
+    loadLayout();
+    window.addEventListener('resize', applyForcedLandscape);
+
+    function normalizePositionsToPixels() {
+      document.querySelectorAll('.hud-item').forEach(el => {
+        const w = el.offsetWidth;
+        const h = el.offsetHeight;
+        if (w === 0 && h === 0) return;
+        el.style.left = el.offsetLeft + 'px';
+        el.style.top = el.offsetTop + 'px';
+        el.style.right = 'auto';
+        el.style.bottom = 'auto';
+        el.style.width = w + 'px';
+        el.style.height = h + 'px';
+      });
+    }
+
+    function saveLayout() {
+      const data = {};
+      document.querySelectorAll('.hud-item').forEach(el => {
+        data[el.id] = {
+          left: el.style.left,
+          top: el.style.top,
+          width: el.style.width,
+          height: el.style.height
+        };
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      setStatus('تم حفظ أماكن وأحجام الأزرار');
+    }
+
+    function loadLayout() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      try {
+        const data = JSON.parse(raw);
+        Object.entries(data).forEach(([id, cfg]) => {
+          const el = document.getElementById(id);
+          if (!el || !cfg) return;
+          if (cfg.left) {
+            el.style.left = cfg.left;
+            el.style.top = cfg.top;
+            el.style.right = 'auto';
+            el.style.bottom = 'auto';
+          }
+          if (cfg.width) el.style.width = cfg.width;
+          if (cfg.height) el.style.height = cfg.height;
+        });
+      } catch (_) {}
+    }
+
+    function selectItem(el) {
+      if (selectedEl) selectedEl.classList.remove('selected');
+      selectedEl = el;
+      if (selectedEl) {
+        selectedEl.classList.add('selected');
+        selectedLabel.textContent = 'المحدد: ' + (selectedEl.dataset.label || selectedEl.id);
+      } else {
+        selectedLabel.textContent = 'اختر زراً لسحبه أو تكبيره';
+      }
+    }
+
+    editModeBtn.addEventListener('click', () => {
+      isEditing = !isEditing;
+      viewport.classList.toggle('editing', isEditing);
+      editModeBtn.classList.toggle('active', isEditing);
+      editorPanel.classList.toggle('open', isEditing);
+      if (isEditing) {
+        minimap.classList.remove('expanded');
+        normalizePositionsToPixels();
+        setStatus('وضع التعديل: اسحب الأزرار أو غيّر حجمها');
+      } else {
+        selectItem(null);
+        setStatus('تم الخروج من وضع التعديل');
+      }
+    });
+
+    document.getElementById('btn-size-up').addEventListener('click', () => {
+      if (!selectedEl) return;
+      selectedEl.style.width = Math.min(180, selectedEl.offsetWidth + 6) + 'px';
+      selectedEl.style.height = Math.min(180, selectedEl.offsetHeight + 6) + 'px';
+    });
+
+    document.getElementById('btn-size-down').addEventListener('click', () => {
+      if (!selectedEl) return;
+      selectedEl.style.width = Math.max(36, selectedEl.offsetWidth - 6) + 'px';
+      selectedEl.style.height = Math.max(36, selectedEl.offsetHeight - 6) + 'px';
+    });
+
+    document.getElementById('btn-save-layout').addEventListener('click', saveLayout);
+
+    document.getElementById('btn-reset-layout').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    });
+
+    let dragEl = null;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    document.querySelectorAll('.hud-item').forEach(el => {
+      el.addEventListener('pointerdown', (e) => {
+        if (!isEditing) return;
+        e.stopPropagation();
+        normalizePositionsToPixels();
+        selectItem(el);
+        dragEl = el;
+        const pt = toLocalPoint(e.clientX, e.clientY);
+        offsetX = pt.x - el.offsetLeft;
+        offsetY = pt.y - el.offsetTop;
+        el.setPointerCapture(e.pointerId);
+      }, true);
+
+      el.addEventListener('pointermove', (e) => {
+        if (!isEditing || dragEl !== el) return;
+        e.stopPropagation();
+        const pt = toLocalPoint(e.clientX, e.clientY);
+        const vp = getViewportSize();
+        el.style.left = Math.max(0, Math.min(vp.width - el.offsetWidth, pt.x - offsetX)) + 'px';
+        el.style.top = Math.max(0, Math.min(vp.height - el.offsetHeight, pt.y - offsetY)) + 'px';
+      }, true);
+
+      el.addEventListener('pointerup', () => {
+        if (dragEl === el) {
+          dragEl = null;
+          saveLayout();
+        }
+      }, true);
+    });
+
+    function setNearVehicle(near) {
+      nearCar = near;
+      if (!inCar) {
+        carBtn.style.display = nearCar ? 'flex' : 'none';
+        if (isEditing && nearCar) normalizePositionsToPixels();
+      }
+    }
+
+    carBtn.addEventListener('click', () => {
+      if (isEditing) return;
+      if (!inCar && nearCar) {
+        inCar = true;
+        fireBtn.style.display = 'none';
+        carBtn.style.background = 'rgba(255, 42, 109, 0.34)';
+        carBtn.style.borderColor = 'var(--neon-red)';
+        setStatus('داخل السيارة');
+      } else if (inCar) {
+        inCar = false;
+        fireBtn.style.display = 'flex';
+        carBtn.style.background = 'rgba(0, 255, 157, 0.24)';
+        carBtn.style.borderColor = 'var(--neon-green)';
+        setStatus('خارج السيارة');
+      }
+    });
+
+    fireBtn.addEventListener('pointerdown', () => !isEditing && setStatus('إطلاق النار 🔥'));
+    fireBtn.addEventListener('pointerup', () => !isEditing && !inCar && setStatus('وضع السير'));
+    document.getElementById('btn-jump').addEventListener('click', () => !isEditing && setStatus('قفز ⬆️'));
+    document.getElementById('btn-crouch').addEventListener('click', () => !isEditing && setStatus('انبطاح / جلوس'));
+    document.getElementById('btn-aim').addEventListener('click', () => !isEditing && setStatus('تفعيل المنظار 🎯'));
+
+    emoteBtn.addEventListener('click', () => {
+      if (!isEditing) emoteMenu.classList.toggle('open');
+    });
+
+    document.querySelectorAll('.emote-item').forEach(item => {
+      item.addEventListener('click', () => {
+        setStatus('تشغيل ' + item.dataset.emote);
+        emoteMenu.classList.remove('open');
+      });
+    });
+
+    minimap.addEventListener('pointerdown', (e) => {
+      if (isEditing) return;
+      if (!minimap.classList.contains('expanded')) {
+        minimap.classList.add('expanded');
+        setStatus('المس داخل الخريطة لتحديد الوجهة');
+        return;
+      }
+      const pt = toLocalPoint(e.clientX, e.clientY);
+      const vp = getViewportSize();
+      const mapLeft = (vp.width - minimap.offsetWidth) / 2;
+      const mapTop = (vp.height - minimap.offsetHeight) / 2;
+      const x = Math.max(0, Math.min(minimap.offsetWidth, pt.x - mapLeft));
+      const y = Math.max(0, Math.min(minimap.offsetHeight, pt.y - mapTop));
+      pin.style.left = x + 'px';
+      pin.style.top = y + 'px';
+      pin.style.display = 'block';
+      setStatus(`تم تحديد وجهة (${Math.round(x)}, ${Math.round(y)})`);
+      setTimeout(() => minimap.classList.remove('expanded'), 380);
+    });
+
+    const zone = document.getElementById('joystick-zone');
+    const knob = document.getElementById('joystick-knob');
+    let activeTouchId = null;
+
+    function updateKnob(clientX, clientY) {
+      const pt = toLocalPoint(clientX, clientY);
+      const maxRadius = zone.offsetWidth * 0.28;
+      const cx = zone.offsetLeft + zone.offsetWidth / 2;
+      const cy = zone.offsetTop + zone.offsetHeight / 2;
+      let dx = pt.x - cx;
+      let dy = pt.y - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxRadius) {
+        dx = (dx / dist) * maxRadius;
+        dy = (dy / dist) * maxRadius;
+      }
+      knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+    }
+
+    function resetKnob() {
+      activeTouchId = null;
+      knob.style.transform = 'translate(-50%, -50%)';
+    }
+
+    zone.addEventListener('pointerdown', (e) => {
+      if (isEditing) return;
+      activeTouchId = e.pointerId;
+      zone.setPointerCapture(e.pointerId);
+      updateKnob(e.clientX, e.clientY);
+    });
+
+    zone.addEventListener('pointermove', (e) => {
+      if (!isEditing && e.pointerId === activeTouchId) updateKnob(e.clientX, e.clientY);
+    });
+
+    zone.addEventListener('pointerup', (e) => {
+      if (e.pointerId === activeTouchId) resetKnob();
+    });
+
+    document.getElementById('toggle-car-proximity').addEventListener('click', () => {
+      setNearVehicle(!nearCar);
+      setStatus(nearCar ? 'اقتربت من سيارة (ظهر زر الدخول)' : 'ابتعدت عن السيارة');
+    });
+  </script>
+</body>
+</html>
