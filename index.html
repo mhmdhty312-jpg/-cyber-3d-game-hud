@@ -141,12 +141,7 @@
       height: 100%;
       border-radius: 999px;
       background: linear-gradient(90deg, var(--neon-amber), var(--neon-purple), var(--neon-cyan));
-      animation: fillBar 3.5s linear forwards;
-    }
-
-    @keyframes fillBar {
-      0% { width: 0%; }
-      100% { width: 100%; }
+      transition: width 0.08s linear;
     }
 
     #preloader-actions {
@@ -237,6 +232,7 @@
 
     #game-viewport.editing .hud-item.selected {
       outline: 2.5px solid var(--neon-green);
+      box-shadow: 0 0 16px rgba(0, 255, 157, 0.45);
       z-index: 25;
     }
 
@@ -276,6 +272,7 @@
       transform: translate(-50%, -50%);
       left: 50%;
       top: 50%;
+      transition: left 0.08s linear, top 0.08s linear;
     }
 
     #waypoint-pin {
@@ -289,6 +286,7 @@
       background: var(--neon-amber);
       border: 2px solid #ffffff;
       transform: translate(-50%, -50%);
+      box-shadow: 0 0 10px var(--neon-amber);
     }
 
     #joystick-zone {
@@ -362,6 +360,10 @@
       right: calc(112px * var(--hud-scale) + var(--safe-x) * 0.4);
       background: rgba(0, 255, 157, 0.24);
       border-color: var(--neon-green);
+    }
+
+    #btn-car.visible {
+      display: flex;
     }
 
     #emote-menu {
@@ -508,15 +510,16 @@
 
     <div id="top-bar">
       <div id="status-badge" class="pill">الحالة: جاهز</div>
-      <button id="btn-edit-mode" class="pill">✏️ تعديل الأزرار</button>
+      <button id="btn-rotate-view" class="pill" type="button">🔄 تدوير الشاشة</button>
+      <button id="btn-edit-mode" class="pill" type="button">✏️ تعديل الأزرار</button>
     </div>
 
     <div id="editor-panel">
       <span id="selected-label">اختر زراً لسحبه أو تكبيره</span>
-      <button id="btn-size-up">تكبير +</button>
-      <button id="btn-size-down">تصغير -</button>
-      <button id="btn-save-layout">💾 حفظ</button>
-      <button id="btn-reset-layout">↺ استعادة الافتراضي</button>
+      <button id="btn-size-up" type="button">تكبير +</button>
+      <button id="btn-size-down" type="button">تصغير -</button>
+      <button id="btn-save-layout" type="button">💾 حفظ</button>
+      <button id="btn-reset-layout" type="button">↺ استعادة الافتراضي</button>
     </div>
 
     <div id="hud">
@@ -525,48 +528,48 @@
         <div id="waypoint-pin"></div>
       </div>
 
-      <button id="btn-emote" class="hud-item btn" data-label="زر الرقصات" aria-label="الرقصات">
+      <button id="btn-emote" class="hud-item btn" data-label="زر الرقصات" aria-label="الرقصات" type="button">
         <img class="custom-icon" src="https://i.ibb.co/GQSWBKBk/1796887513307.png" alt="الرقصات" />
         <svg class="fallback-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke-width="2"/><circle cx="9" cy="10" r="1.4"/><circle cx="15" cy="10" r="1.4"/><path d="M8.5 14.5c1 1.8 2.3 2.5 3.5 2.5s2.5-.7 3.5-2.5" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
 
       <div id="emote-menu">
-        <button class="emote-item" data-emote="رقصة النصر">💃 النصر</button>
-        <button class="emote-item" data-emote="تحية">🫡 تحية</button>
-        <button class="emote-item" data-emote="تصفيق">👏 تصفيق</button>
+        <button class="emote-item" data-emote="رقصة النصر" type="button">💃 النصر</button>
+        <button class="emote-item" data-emote="تحية" type="button">🫡 تحية</button>
+        <button class="emote-item" data-emote="تصفيق" type="button">👏 تصفيق</button>
       </div>
 
       <div id="joystick-zone" class="hud-item" data-label="عصا الحركة">
         <div id="joystick-knob"></div>
       </div>
 
-      <button id="btn-car" class="hud-item btn" data-label="زر السيارة" aria-label="دخول السيارة">
+      <button id="btn-car" class="hud-item btn" data-label="زر السيارة" aria-label="دخول السيارة" type="button">
         <svg viewBox="0 0 24 24"><path d="M5 13l1.5-4.5A2 2 0 0 1 8.4 7h7.2a2 2 0 0 1 1.9 1.5L19 13h1a1 1 0 0 1 1 1v4h-2v-1H5v1H3v-4a1 1 0 0 1 1-1h1zm2.3-4.5L6.2 12h11.6l-1.1-3.5H7.3zM7.5 15a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm9 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/></svg>
       </button>
 
-      <button id="btn-crouch" class="hud-item btn" data-label="زر الانبطاح" aria-label="انبطاح">
+      <button id="btn-crouch" class="hud-item btn" data-label="زر الانبطاح" aria-label="انبطاح" type="button">
         <img class="custom-icon" src="https://i.ibb.co/Zpg8MzJS/file-00000000121881f4a543f4eff536f785.png" alt="انبطاح" />
         <svg class="fallback-icon" viewBox="0 0 24 24"><path d="M5 16h14v2H5zm3-4l4 2 5-3 1 1.8-6 3.7-5-2.5z"/></svg>
       </button>
 
-      <button id="btn-jump" class="hud-item btn" data-label="زر القفز" aria-label="قفز">
+      <button id="btn-jump" class="hud-item btn" data-label="زر القفز" aria-label="قفز" type="button">
         <img class="custom-icon" src="https://i.ibb.co/ccFhv5b0/1796887455602.png" alt="قفز" />
         <svg class="fallback-icon" viewBox="0 0 24 24"><path d="M12 4l-6 6h4v8h4v-8h4l-6-6z"/></svg>
       </button>
 
-      <button id="btn-aim" class="hud-item btn" data-label="زر التصويب" aria-label="تصويب">
+      <button id="btn-aim" class="hud-item btn" data-label="زر التصويب" aria-label="تصويب" type="button">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="none" stroke-width="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
 
-      <button id="btn-fire" class="hud-item btn" data-label="زر إطلاق النار" aria-label="إطلاق النار">
-        <img class="custom-icon" src="https://i.ibb.co/kV78WJQ1/1796887223911.png" alt="إطلاق النار" />
+      <button id="btn-fire" class="hud-item btn" data-label="زر إطلاق النار" aria-label="إطلاق النار" type="button">
+        <img class="custom-icon" src="https://i.ibb.co/mVTxS5yQ/1796887452100.png" alt="إطلاق النار" />
         <svg class="fallback-icon" viewBox="0 0 24 24"><path d="M12 2c2.5 3.5 5 6 5 10a5 5 0 0 1-10 0c0-2.5 1.2-4.8 3-7-.2 1.8.6 3 2 3-.6-2.2 0-4.2 0-6z"/></svg>
       </button>
     </div>
 
     <div id="debug-bar">
-      <button id="toggle-car-proximity">محاكاة: اقتراب سيارة</button>
-      <button id="btn-replay-splash">🔄 شاشة التحميل</button>
+      <button id="toggle-car-proximity" type="button">محاكاة: اقتراب سيارة</button>
+      <button id="btn-replay-splash" type="button">🔄 شاشة التحميل</button>
     </div>
   </div>
 
@@ -579,181 +582,219 @@
     const progressFill = document.getElementById('progress-fill');
     const enterNowBtn = document.getElementById('btn-enter-now');
     const replaySplashBtn = document.getElementById('btn-replay-splash');
+    const rotateViewBtn = document.getElementById('btn-rotate-view');
     const statusBadge = document.getElementById('status-badge');
     const editModeBtn = document.getElementById('btn-edit-mode');
     const editorPanel = document.getElementById('editor-panel');
     const selectedLabel = document.getElementById('selected-label');
     const carBtn = document.getElementById('btn-car');
     const fireBtn = document.getElementById('btn-fire');
+    const aimBtn = document.getElementById('btn-aim');
+    const jumpBtn = document.getElementById('btn-jump');
+    const crouchBtn = document.getElementById('btn-crouch');
     const emoteBtn = document.getElementById('btn-emote');
     const emoteMenu = document.getElementById('emote-menu');
     const minimap = document.getElementById('minimap');
+    const playerDot = document.getElementById('player-dot');
     const pin = document.getElementById('waypoint-pin');
+    const joystickZone = document.getElementById('joystick-zone');
+    const joystickKnob = document.getElementById('joystick-knob');
+    const toggleCarBtn = document.getElementById('toggle-car-proximity');
 
     let isEditing = false;
     let selectedEl = null;
     let nearCar = false;
     let inCar = false;
+    let isAiming = false;
+    let isCrouching = false;
     let isForcedRotated = false;
     let loaderFinished = false;
     let pctTimer = null;
+    let playerXPercent = 50;
+    let playerYPercent = 50;
+
+    function setStatus(text) {
+      statusBadge.textContent = `الحالة: ${text}`;
+    }
+
+    function updateHudScale() {
+      const w = viewport.clientWidth || window.innerWidth;
+      const h = viewport.clientHeight || window.innerHeight;
+      const base = Math.min(w / 820, h / 420);
+      const scale = Math.max(0.75, Math.min(1.35, Number(base.toFixed(2))));
+      document.documentElement.style.setProperty('--hud-scale', String(scale));
+    }
+
+    function applyForcedRotation(state) {
+      isForcedRotated = Boolean(state);
+      viewport.classList.toggle('forced-landscape', isForcedRotated);
+      rotateViewBtn.classList.toggle('active', isForcedRotated);
+      requestAnimationFrame(updateHudScale);
+    }
+
+    rotateViewBtn.addEventListener('click', () => {
+      applyForcedRotation(!isForcedRotated);
+      setStatus(isForcedRotated ? 'وضع أفقي قسري' : 'وضع تلقائي');
+    });
+
+    window.addEventListener('resize', updateHudScale);
+    window.addEventListener('orientationchange', () => setTimeout(updateHudScale, 120));
+    updateHudScale();
 
     // معالج موثوق لتحميل الصور المخصصة مع إعادة محاولة وبديل SVG عند تعذر الاتصال
-    document.querySelectorAll('img.custom-icon').forEach(img => {
+    document.querySelectorAll('img.custom-icon').forEach((img) => {
       const originalSrc = img.getAttribute('src');
       let retried = false;
 
-      img.addEventListener('load', () => {
+      const onSuccess = () => {
         const parentBtn = img.closest('.btn');
         if (parentBtn) parentBtn.classList.remove('icon-failed');
-      });
+      };
 
-      img.addEventListener('error', () => {
-        if (!retried) {
+      const onFailure = () => {
+        if (!retried && originalSrc) {
           retried = true;
-          setTimeout(() => {
-            img.src = originalSrc + (originalSrc.includes('?') ? '&' : '?') + 'retry=' + Date.now();
-          }, 900);
-          return;
+          const sep = originalSrc.includes('?') ? '&' : '?';
+          img.src = `${originalSrc}${sep}retry=${Date.now()}`;
+        } else {
+          const parentBtn = img.closest('.btn');
+          if (parentBtn) parentBtn.classList.add('icon-failed');
         }
-        const parentBtn = img.closest('.btn');
-        if (parentBtn) parentBtn.classList.add('icon-failed');
-      });
-    });
+      };
 
-    function setStatus(text) {
-      statusBadge.textContent = 'الحالة: ' + text;
-    }
+      img.addEventListener('load', onSuccess);
+      img.addEventListener('error', onFailure);
+
+      if (img.complete) {
+        if (img.naturalWidth > 0) onSuccess();
+        else onFailure();
+      }
+    });
 
     function finishPreloader() {
       if (loaderFinished) return;
       loaderFinished = true;
-      clearInterval(pctTimer);
-      progressFill.style.animation = 'none';
-      progressFill.style.width = '100%';
+      if (pctTimer) {
+        clearInterval(pctTimer);
+        pctTimer = null;
+      }
       preloaderPercent.textContent = '100%';
+      progressFill.style.width = '100%';
       preloaderText.textContent = 'اكتمل التحميل';
       preloader.classList.add('done');
     }
 
-    function startPreloader() {
+    function startPreloader(durationMs = 3500) {
       loaderFinished = false;
-      clearInterval(pctTimer);
+      if (pctTimer) {
+        clearInterval(pctTimer);
+        pctTimer = null;
+      }
       preloader.classList.remove('done');
       preloaderText.textContent = 'جاري تجهيز موارد اللعبة...';
       preloaderPercent.textContent = '0%';
-      progressFill.style.animation = 'none';
       progressFill.style.width = '0%';
-      void progressFill.offsetWidth;
-      progressFill.style.animation = 'fillBar 3.5s linear forwards';
 
-      let pct = 0;
+      const startTime = performance.now();
       pctTimer = setInterval(() => {
-        if (loaderFinished) {
-          clearInterval(pctTimer);
-          return;
-        }
-        pct = Math.min(100, pct + 20);
-        preloaderPercent.textContent = pct + '%';
+        const elapsed = performance.now() - startTime;
+        const pct = Math.min(100, Math.round((elapsed / durationMs) * 100));
+        preloaderPercent.textContent = `${pct}%`;
+        progressFill.style.width = `${pct}%`;
         if (pct >= 100) {
-          clearInterval(pctTimer);
-          setTimeout(finishPreloader, 200);
+          finishPreloader();
         }
-      }, 700);
+      }, 50);
     }
 
-    enterNowBtn.addEventListener('click', finishPreloader);
-    replaySplashBtn.addEventListener('click', startPreloader);
-    progressFill.addEventListener('animationend', () => setTimeout(finishPreloader, 150));
+    enterNowBtn.addEventListener('click', () => {
+      finishPreloader();
+      setStatus('دخول مباشر');
+    });
 
-    function updateResponsiveScale() {
-      const portrait = window.innerHeight > window.innerWidth;
-      isForcedRotated = portrait;
-      viewport.classList.toggle('forced-landscape', portrait);
+    replaySplashBtn.addEventListener('click', () => {
+      startPreloader(3500);
+      setStatus('إعادة شاشة التحميل');
+    });
 
-      const landWidth = portrait ? window.innerHeight : window.innerWidth;
-      const landHeight = portrait ? window.innerWidth : window.innerHeight;
+    startPreloader(3500);
 
-      const scaleByWidth = landWidth / 760;
-      const scaleByHeight = landHeight / 380;
-      const scale = Math.max(0.72, Math.min(1.35, Math.min(scaleByWidth, scaleByHeight)));
-
-      document.documentElement.style.setProperty('--hud-scale', scale.toFixed(3));
+    // نظام حفظ وتعديل وتخصيص عناصر HUD
+    function getHudItems() {
+      return Array.from(document.querySelectorAll('#hud .hud-item'));
     }
 
-    function toLocalPoint(clientX, clientY) {
-      if (!isForcedRotated) return { x: clientX, y: clientY };
-      return { x: clientY, y: window.innerWidth - clientX };
-    }
-
-    function getViewportSize() {
-      if (!isForcedRotated) return { width: window.innerWidth, height: window.innerHeight };
-      return { width: window.innerHeight, height: window.innerWidth };
-    }
-
-    updateResponsiveScale();
-    loadLayout();
-    startPreloader();
-    window.addEventListener('resize', updateResponsiveScale);
-    window.addEventListener('orientationchange', () => setTimeout(updateResponsiveScale, 120));
-
-    function normalizePositionsToPixels() {
-      document.querySelectorAll('.hud-item').forEach(el => {
-        const w = el.offsetWidth;
-        const h = el.offsetHeight;
-        if (w === 0 && h === 0) return;
-        el.style.left = el.offsetLeft + 'px';
-        el.style.top = el.offsetTop + 'px';
-        el.style.right = 'auto';
-        el.style.bottom = 'auto';
-        el.style.width = w + 'px';
-        el.style.height = h + 'px';
-      });
-    }
-
-    function saveLayout() {
-      const data = {};
-      document.querySelectorAll('.hud-item').forEach(el => {
-        data[el.id] = {
-          left: el.style.left,
-          top: el.style.top,
-          width: el.style.width,
-          height: el.style.height
-        };
-      });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      setStatus('تم حفظ أماكن وأحجام الأزرار');
-    }
-
-    function loadLayout() {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      try {
-        const data = JSON.parse(raw);
-        Object.entries(data).forEach(([id, cfg]) => {
-          const el = document.getElementById(id);
-          if (!el || !cfg) return;
-          if (cfg.left) {
-            el.style.left = cfg.left;
-            el.style.top = cfg.top;
-            el.style.right = 'auto';
-            el.style.bottom = 'auto';
-          }
-          if (cfg.width) el.style.width = cfg.width;
-          if (cfg.height) el.style.height = cfg.height;
-        });
-      } catch (_) {}
-    }
-
-    function selectItem(el) {
-      if (selectedEl) selectedEl.classList.remove('selected');
-      selectedEl = el;
+    function selectHudItem(el) {
+      getHudItems().forEach((item) => item.classList.remove('selected'));
+      selectedEl = el || null;
       if (selectedEl) {
         selectedEl.classList.add('selected');
-        selectedLabel.textContent = 'المحدد: ' + (selectedEl.dataset.label || selectedEl.id);
+        const label = selectedEl.dataset.label || selectedEl.id;
+        selectedLabel.textContent = `المحدد: ${label}`;
       } else {
         selectedLabel.textContent = 'اختر زراً لسحبه أو تكبيره';
       }
+    }
+
+    function applyLayoutFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (typeof saved.forcedRotated === 'boolean') {
+          applyForcedRotation(saved.forcedRotated);
+        }
+        if (saved.items && typeof saved.items === 'object') {
+          getHudItems().forEach((el) => {
+            const cfg = saved.items[el.id];
+            if (!cfg) return;
+            if (typeof cfg.left === 'number' && typeof cfg.top === 'number') {
+              el.style.left = `${cfg.left}px`;
+              el.style.top = `${cfg.top}px`;
+              el.style.right = 'auto';
+              el.style.bottom = 'auto';
+            }
+            if (typeof cfg.scale === 'number') {
+              el.dataset.customScale = String(cfg.scale);
+              el.style.transform = `scale(${cfg.scale})`;
+            }
+          });
+        }
+      } catch (_) {}
+    }
+
+    function saveLayoutToStorage() {
+      const itemsData = {};
+      getHudItems().forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        const vpRect = viewport.getBoundingClientRect();
+        const scale = parseFloat(el.dataset.customScale || '1') || 1;
+        itemsData[el.id] = {
+          left: Math.round(rect.left - vpRect.left),
+          top: Math.round(rect.top - vpRect.top),
+          scale
+        };
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        forcedRotated: isForcedRotated,
+        items: itemsData
+      }));
+      setStatus('تم حفظ التخطيط');
+    }
+
+    function resetLayoutToDefault() {
+      localStorage.removeItem(STORAGE_KEY);
+      applyForcedRotation(false);
+      getHudItems().forEach((el) => {
+        el.style.left = '';
+        el.style.top = '';
+        el.style.right = '';
+        el.style.bottom = '';
+        el.style.transform = '';
+        delete el.dataset.customScale;
+      });
+      selectHudItem(null);
+      setStatus('تمت استعادة الافتراضي');
     }
 
     editModeBtn.addEventListener('click', () => {
@@ -761,174 +802,212 @@
       viewport.classList.toggle('editing', isEditing);
       editModeBtn.classList.toggle('active', isEditing);
       editorPanel.classList.toggle('open', isEditing);
-      if (isEditing) {
-        minimap.classList.remove('expanded');
-        normalizePositionsToPixels();
-        setStatus('وضع التعديل: اسحب الأزرار أو غيّر حجمها');
+      if (!isEditing) {
+        selectHudItem(null);
+        setStatus('جاهز');
       } else {
-        selectItem(null);
-        setStatus('تم الخروج من وضع التعديل');
+        setStatus('وضع تعديل الأزرار');
       }
     });
 
     document.getElementById('btn-size-up').addEventListener('click', () => {
       if (!selectedEl) return;
-      selectedEl.style.width = Math.min(200, selectedEl.offsetWidth + 6) + 'px';
-      selectedEl.style.height = Math.min(200, selectedEl.offsetHeight + 6) + 'px';
+      const current = parseFloat(selectedEl.dataset.customScale || '1') || 1;
+      const next = Math.min(1.65, Number((current + 0.1).toFixed(2)));
+      selectedEl.dataset.customScale = String(next);
+      selectedEl.style.transform = `scale(${next})`;
+      setStatus(`تكبير (${next}x)`);
     });
 
     document.getElementById('btn-size-down').addEventListener('click', () => {
       if (!selectedEl) return;
-      selectedEl.style.width = Math.max(34, selectedEl.offsetWidth - 6) + 'px';
-      selectedEl.style.height = Math.max(34, selectedEl.offsetHeight - 6) + 'px';
+      const current = parseFloat(selectedEl.dataset.customScale || '1') || 1;
+      const next = Math.max(0.65, Number((current - 0.1).toFixed(2)));
+      selectedEl.dataset.customScale = String(next);
+      selectedEl.style.transform = `scale(${next})`;
+      setStatus(`تصغير (${next}x)`);
     });
 
-    document.getElementById('btn-save-layout').addEventListener('click', saveLayout);
+    document.getElementById('btn-save-layout').addEventListener('click', saveLayoutToStorage);
+    document.getElementById('btn-reset-layout').addEventListener('click', resetLayoutToDefault);
 
-    document.getElementById('btn-reset-layout').addEventListener('click', () => {
-      localStorage.removeItem(STORAGE_KEY);
-      location.reload();
-    });
-
-    let dragEl = null;
-    let offsetX = 0;
-    let offsetY = 0;
-
-    document.querySelectorAll('.hud-item').forEach(el => {
+    // سحب العناصر في وضع التعديل
+    let dragState = null;
+    getHudItems().forEach((el) => {
       el.addEventListener('pointerdown', (e) => {
         if (!isEditing) return;
         e.stopPropagation();
-        normalizePositionsToPixels();
-        selectItem(el);
-        dragEl = el;
-        const pt = toLocalPoint(e.clientX, e.clientY);
-        offsetX = pt.x - el.offsetLeft;
-        offsetY = pt.y - el.offsetTop;
-        el.setPointerCapture(e.pointerId);
-      }, true);
-
-      el.addEventListener('pointermove', (e) => {
-        if (!isEditing || dragEl !== el) return;
-        e.stopPropagation();
-        const pt = toLocalPoint(e.clientX, e.clientY);
-        const vp = getViewportSize();
-        el.style.left = Math.max(0, Math.min(vp.width - el.offsetWidth, pt.x - offsetX)) + 'px';
-        el.style.top = Math.max(0, Math.min(vp.height - el.offsetHeight, pt.y - offsetY)) + 'px';
-      }, true);
-
-      el.addEventListener('pointerup', () => {
-        if (dragEl === el) {
-          dragEl = null;
-          saveLayout();
-        }
-      }, true);
+        selectHudItem(el);
+        const rect = el.getBoundingClientRect();
+        const vpRect = viewport.getBoundingClientRect();
+        el.style.left = `${rect.left - vpRect.left}px`;
+        el.style.top = `${rect.top - vpRect.top}px`;
+        el.style.right = 'auto';
+        el.style.bottom = 'auto';
+        dragState = {
+          el,
+          offsetX: e.clientX - rect.left,
+          offsetY: e.clientY - rect.top
+        };
+      }, { capture: true });
     });
 
-    function setNearVehicle(near) {
-      nearCar = near;
-      if (!inCar) {
-        carBtn.style.display = nearCar ? 'flex' : 'none';
-        if (isEditing && nearCar) normalizePositionsToPixels();
+    window.addEventListener('pointermove', (e) => {
+      if (!isEditing || !dragState) return;
+      const vpRect = viewport.getBoundingClientRect();
+      const maxX = Math.max(0, vpRect.width - dragState.el.offsetWidth);
+      const maxY = Math.max(0, vpRect.height - dragState.el.offsetHeight);
+      const nextLeft = Math.max(0, Math.min(maxX, e.clientX - vpRect.left - dragState.offsetX));
+      const nextTop = Math.max(0, Math.min(maxY, e.clientY - vpRect.top - dragState.offsetY));
+      dragState.el.style.left = `${nextLeft}px`;
+      dragState.el.style.top = `${nextTop}px`;
+    });
+
+    window.addEventListener('pointerup', () => {
+      dragState = null;
+    });
+
+    // عصا التحكم اللمسية
+    let joyPointerId = null;
+    joystickZone.addEventListener('pointerdown', (e) => {
+      if (isEditing) return;
+      joyPointerId = e.pointerId;
+      joystickZone.setPointerCapture(joyPointerId);
+      updateJoystick(e);
+    });
+
+    joystickZone.addEventListener('pointermove', (e) => {
+      if (isEditing || e.pointerId !== joyPointerId) return;
+      updateJoystick(e);
+    });
+
+    function releaseJoystick(e) {
+      if (e && e.pointerId !== joyPointerId) return;
+      joyPointerId = null;
+      joystickKnob.style.transform = 'translate(-50%, -50%)';
+      if (!isEditing) setStatus(inCar ? 'قيادة السيارة' : 'جاهز');
+    }
+
+    joystickZone.addEventListener('pointerup', releaseJoystick);
+    joystickZone.addEventListener('pointercancel', releaseJoystick);
+
+    function updateJoystick(e) {
+      const rect = joystickZone.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const maxR = rect.width * 0.34;
+      let dx = e.clientX - cx;
+      let dy = e.clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR && dist > 0) {
+        dx = (dx / dist) * maxR;
+        dy = (dy / dist) * maxR;
+      }
+      joystickKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+
+      const nx = maxR ? dx / maxR : 0;
+      const ny = maxR ? dy / maxR : 0;
+      playerXPercent = Math.max(10, Math.min(90, playerXPercent + nx * 1.4));
+      playerYPercent = Math.max(10, Math.min(90, playerYPercent + ny * 1.4));
+      playerDot.style.left = `${playerXPercent}%`;
+      playerDot.style.top = `${playerYPercent}%`;
+
+      if (Math.hypot(nx, ny) > 0.2) {
+        setStatus(inCar ? 'قيادة السيارة' : 'حركة نشطة');
       }
     }
 
-    carBtn.addEventListener('click', () => {
-      if (isEditing) return;
-      if (!inCar && nearCar) {
-        inCar = true;
-        fireBtn.style.display = 'none';
-        carBtn.style.background = 'rgba(255, 42, 109, 0.34)';
-        carBtn.style.borderColor = 'var(--neon-red)';
-        setStatus('داخل السيارة');
-      } else if (inCar) {
-        inCar = false;
-        fireBtn.style.display = 'flex';
-        carBtn.style.background = 'rgba(0, 255, 157, 0.24)';
-        carBtn.style.borderColor = 'var(--neon-green)';
-        setStatus('خارج السيارة');
-      }
-    });
-
-    fireBtn.addEventListener('pointerdown', () => !isEditing && setStatus('إطلاق النار 🔥'));
-    fireBtn.addEventListener('pointerup', () => !isEditing && !inCar && setStatus('وضع السير'));
-    document.getElementById('btn-jump').addEventListener('click', () => !isEditing && setStatus('قفز ⬆️'));
-    document.getElementById('btn-crouch').addEventListener('click', () => !isEditing && setStatus('انبطاح / جلوس'));
-    document.getElementById('btn-aim').addEventListener('click', () => !isEditing && setStatus('تفعيل المنظار 🎯'));
-
-    emoteBtn.addEventListener('click', () => {
-      if (!isEditing) emoteMenu.classList.toggle('open');
-    });
-
-    document.querySelectorAll('.emote-item').forEach(item => {
-      item.addEventListener('click', () => {
-        setStatus('تشغيل ' + item.dataset.emote);
-        emoteMenu.classList.remove('open');
-      });
-    });
-
-    minimap.addEventListener('pointerdown', (e) => {
+    // الخريطة المصغرة وتحديد الوجهة
+    minimap.addEventListener('click', (e) => {
       if (isEditing) return;
       if (!minimap.classList.contains('expanded')) {
         minimap.classList.add('expanded');
-        setStatus('المس داخل الخريطة لتحديد الوجهة');
+        setStatus('الخريطة مكبرة - اختر وجهة');
         return;
       }
-      const pt = toLocalPoint(e.clientX, e.clientY);
-      const vp = getViewportSize();
-      const mapLeft = (vp.width - minimap.offsetWidth) / 2;
-      const mapTop = (vp.height - minimap.offsetHeight) / 2;
-      const x = Math.max(0, Math.min(minimap.offsetWidth, pt.x - mapLeft));
-      const y = Math.max(0, Math.min(minimap.offsetHeight, pt.y - mapTop));
-      pin.style.left = x + 'px';
-      pin.style.top = y + 'px';
+      const rect = minimap.getBoundingClientRect();
+      const px = Math.max(8, Math.min(92, ((e.clientX - rect.left) / rect.width) * 100));
+      const py = Math.max(8, Math.min(92, ((e.clientY - rect.top) / rect.height) * 100));
       pin.style.display = 'block';
-      setStatus(`تم تحديد وجهة (${Math.round(x)}, ${Math.round(y)})`);
-      setTimeout(() => minimap.classList.remove('expanded'), 380);
+      pin.style.left = `${px}%`;
+      pin.style.top = `${py}%`;
+      minimap.classList.remove('expanded');
+      setStatus(`وجهة محددة (${Math.round(px)}%, ${Math.round(py)}%)`);
     });
 
-    const zone = document.getElementById('joystick-zone');
-    const knob = document.getElementById('joystick-knob');
-    let activeTouchId = null;
-
-    function updateKnob(clientX, clientY) {
-      const pt = toLocalPoint(clientX, clientY);
-      const maxRadius = zone.offsetWidth * 0.28;
-      const cx = zone.offsetLeft + zone.offsetWidth / 2;
-      const cy = zone.offsetTop + zone.offsetHeight / 2;
-      let dx = pt.x - cx;
-      let dy = pt.y - cy;
-      const dist = Math.hypot(dx, dy);
-      if (dist > maxRadius) {
-        dx = (dx / dist) * maxRadius;
-        dy = (dy / dist) * maxRadius;
-      }
-      knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
-    }
-
-    function resetKnob() {
-      activeTouchId = null;
-      knob.style.transform = 'translate(-50%, -50%)';
-    }
-
-    zone.addEventListener('pointerdown', (e) => {
+    // الرقصات والأزرار
+    emoteBtn.addEventListener('click', (e) => {
       if (isEditing) return;
-      activeTouchId = e.pointerId;
-      zone.setPointerCapture(e.pointerId);
-      updateKnob(e.clientX, e.clientY);
+      e.stopPropagation();
+      emoteMenu.classList.toggle('open');
     });
 
-    zone.addEventListener('pointermove', (e) => {
-      if (!isEditing && e.pointerId === activeTouchId) updateKnob(e.clientX, e.clientY);
+    document.querySelectorAll('.emote-item').forEach((item) => {
+      item.addEventListener('click', () => {
+        const emoteName = item.dataset.emote || item.textContent.trim();
+        emoteMenu.classList.remove('open');
+        setStatus(`تنفيذ: ${emoteName}`);
+      });
     });
 
-    zone.addEventListener('pointerup', (e) => {
-      if (e.pointerId === activeTouchId) resetKnob();
+    document.addEventListener('click', (e) => {
+      if (!emoteMenu.contains(e.target) && e.target !== emoteBtn) {
+        emoteMenu.classList.remove('open');
+      }
     });
 
-    document.getElementById('toggle-car-proximity').addEventListener('click', () => {
-      setNearVehicle(!nearCar);
-      setStatus(nearCar ? 'اقتربت من سيارة (ظهر زر الدخول)' : 'ابتعدت عن السيارة');
+    function syncCarButton() {
+      carBtn.classList.toggle('visible', nearCar || inCar);
+    }
+
+    toggleCarBtn.addEventListener('click', () => {
+      nearCar = !nearCar;
+      if (!nearCar && inCar) {
+        inCar = false;
+      }
+      toggleCarBtn.classList.toggle('active', nearCar);
+      syncCarButton();
+      setStatus(nearCar ? 'اقتراب من سيارة' : 'ابتعاد عن السيارة');
     });
+
+    carBtn.addEventListener('click', () => {
+      if (isEditing) return;
+      inCar = !inCar;
+      carBtn.classList.toggle('pressed', inCar);
+      syncCarButton();
+      setStatus(inCar ? 'داخل السيارة' : 'خروج من السيارة');
+    });
+
+    fireBtn.addEventListener('pointerdown', () => {
+      if (isEditing) return;
+      fireBtn.classList.add('pressed');
+      setStatus('إطلاق نار');
+    });
+    fireBtn.addEventListener('pointerup', () => fireBtn.classList.remove('pressed'));
+    fireBtn.addEventListener('pointercancel', () => fireBtn.classList.remove('pressed'));
+
+    aimBtn.addEventListener('click', () => {
+      if (isEditing) return;
+      isAiming = !isAiming;
+      aimBtn.classList.toggle('pressed', isAiming);
+      setStatus(isAiming ? 'وضع التصويب' : 'إلغاء التصويب');
+    });
+
+    jumpBtn.addEventListener('click', () => {
+      if (isEditing) return;
+      jumpBtn.classList.add('pressed');
+      setTimeout(() => jumpBtn.classList.remove('pressed'), 180);
+      setStatus('قفز');
+    });
+
+    crouchBtn.addEventListener('click', () => {
+      if (isEditing) return;
+      isCrouching = !isCrouching;
+      crouchBtn.classList.toggle('pressed', isCrouching);
+      setStatus(isCrouching ? 'وضع الانبطاح' : 'وقوف');
+    });
+
+    applyLayoutFromStorage();
   </script>
 </body>
 </html>
