@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>واجهة تحكم مستقبلية - وضع أفقي غامر</title>
+  <title>واجهة تحكم مستقبلية - وضع أفقي غامر مع الإعدادات</title>
   <style>
     :root {
       --neon-cyan: #00f5ff;
@@ -462,6 +462,90 @@
       font-size: clamp(11px, calc(12px * var(--hud-scale)), 15px);
     }
 
+    #settings-modal {
+      pointer-events: auto;
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(3, 9, 18, 0.78);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: calc(14px * var(--hud-scale));
+    }
+
+    #settings-modal.open {
+      display: flex;
+    }
+
+    #settings-card {
+      width: min(92vw, calc(520px * var(--hud-scale)));
+      max-height: 86dvh;
+      overflow-y: auto;
+      background: rgba(7, 18, 32, 0.96);
+      border: 1.5px solid var(--neon-cyan);
+      border-radius: calc(16px * var(--hud-scale));
+      padding: calc(14px * var(--hud-scale));
+      box-shadow: 0 0 28px rgba(0, 245, 255, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: calc(10px * var(--hud-scale));
+      font-size: clamp(11.5px, calc(12.5px * var(--hud-scale)), 15px);
+    }
+
+    .settings-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(0, 245, 255, 0.25);
+      padding-bottom: calc(8px * var(--hud-scale));
+      font-weight: bold;
+      color: var(--neon-green);
+    }
+
+    .settings-ref-preview {
+      width: 100%;
+      max-height: calc(130px * var(--hud-scale));
+      object-fit: cover;
+      border-radius: calc(10px * var(--hud-scale));
+      border: 1px solid rgba(0, 245, 255, 0.45);
+    }
+
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: rgba(0, 245, 255, 0.06);
+      border: 1px solid rgba(0, 245, 255, 0.22);
+      border-radius: calc(10px * var(--hud-scale));
+      padding: calc(8px * var(--hud-scale)) calc(10px * var(--hud-scale));
+    }
+
+    .setting-row input[type="range"] {
+      width: 45%;
+      accent-color: var(--neon-green);
+    }
+
+    .setting-row select,
+    .setting-row button {
+      background: rgba(0, 245, 255, 0.16);
+      border: 1px solid rgba(0, 245, 255, 0.55);
+      color: #e6ffff;
+      border-radius: calc(8px * var(--hud-scale));
+      padding: calc(4px * var(--hud-scale)) calc(8px * var(--hud-scale));
+      font-size: inherit;
+      cursor: pointer;
+    }
+
+    .settings-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: calc(8px * var(--hud-scale));
+      margin-top: 4px;
+    }
+
     #debug-bar {
       pointer-events: auto;
       position: absolute;
@@ -512,7 +596,52 @@
     </div>
 
     <div id="top-bar">
+      <button id="btn-open-settings" class="pill" type="button">⚙️ الإعدادات</button>
       <button id="btn-edit-mode" class="pill" type="button">✏️ تعديل الأزرار</button>
+    </div>
+
+    <div id="settings-modal" role="dialog" aria-modal="true" aria-label="إعدادات اللعبة">
+      <div id="settings-card">
+        <div class="settings-header">
+          <span>⚙️ إعدادات اللعبة</span>
+          <button id="btn-close-settings" type="button">✕</button>
+        </div>
+
+        <img
+          class="settings-ref-preview"
+          src="https://i.ibb.co/Tshcfd9/IMG-20261210-WA1037.jpg"
+          alt="مرجع الإعدادات"
+          onerror="this.style.display='none'"
+        />
+
+        <div class="setting-row">
+          <span>مستوى الصوت العام: <strong id="val-volume">80%</strong></span>
+          <input id="opt-volume" type="range" min="0" max="100" value="80" />
+        </div>
+
+        <div class="setting-row">
+          <span>حساسية عصا الحركة: <strong id="val-sensitivity">1.0x</strong></span>
+          <input id="opt-sensitivity" type="range" min="0.5" max="2.0" step="0.1" value="1.0" />
+        </div>
+
+        <div class="setting-row">
+          <span>جودة الرسوم</span>
+          <select id="opt-graphics">
+            <option value="high">عالية</option>
+            <option value="medium" selected>متوسطة</option>
+            <option value="low">منخفضة (أداء أسرع)</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <span>الوضع الأفقي الغامر</span>
+          <button id="opt-immersive-toggle" class="pill active" type="button">مفعّل</button>
+        </div>
+
+        <div class="settings-actions">
+          <button id="btn-save-settings" type="button">💾 حفظ الإعدادات</button>
+        </div>
+      </div>
     </div>
 
     <div id="editor-panel">
@@ -576,6 +705,7 @@
 
   <script>
     const STORAGE_KEY = 'cyber_game_hud_immersive_landscape_v1';
+    const SETTINGS_KEY = 'cyber_game_settings_v1';
     const viewport = document.getElementById('game-viewport');
     const preloader = document.getElementById('preloader');
     const preloaderText = document.getElementById('preloader-text');
@@ -583,6 +713,16 @@
     const progressFill = document.getElementById('progress-fill');
     const enterNowBtn = document.getElementById('btn-enter-now');
     const replaySplashBtn = document.getElementById('btn-replay-splash');
+    const openSettingsBtn = document.getElementById('btn-open-settings');
+    const closeSettingsBtn = document.getElementById('btn-close-settings');
+    const saveSettingsBtn = document.getElementById('btn-save-settings');
+    const settingsModal = document.getElementById('settings-modal');
+    const optVolume = document.getElementById('opt-volume');
+    const valVolume = document.getElementById('val-volume');
+    const optSensitivity = document.getElementById('opt-sensitivity');
+    const valSensitivity = document.getElementById('val-sensitivity');
+    const optGraphics = document.getElementById('opt-graphics');
+    const optImmersiveToggle = document.getElementById('opt-immersive-toggle');
     const editModeBtn = document.getElementById('btn-edit-mode');
     const editorPanel = document.getElementById('editor-panel');
     const selectedLabel = document.getElementById('selected-label');
@@ -611,6 +751,77 @@
     let pctTimer = null;
     let playerXPercent = 50;
     let playerYPercent = 50;
+
+    const gameSettings = {
+      volume: 80,
+      sensitivity: 1.0,
+      graphics: 'medium',
+      immersive: true
+    };
+
+    function syncSettingsUI() {
+      optVolume.value = String(gameSettings.volume);
+      valVolume.textContent = `${gameSettings.volume}%`;
+      optSensitivity.value = String(gameSettings.sensitivity);
+      valSensitivity.textContent = `${Number(gameSettings.sensitivity).toFixed(1)}x`;
+      optGraphics.value = gameSettings.graphics;
+      optImmersiveToggle.textContent = gameSettings.immersive ? 'مفعّل' : 'متوقف';
+      optImmersiveToggle.classList.toggle('active', Boolean(gameSettings.immersive));
+    }
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(SETTINGS_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.volume === 'number') gameSettings.volume = parsed.volume;
+        if (typeof parsed.sensitivity === 'number') gameSettings.sensitivity = parsed.sensitivity;
+        if (typeof parsed.graphics === 'string') gameSettings.graphics = parsed.graphics;
+        if (typeof parsed.immersive === 'boolean') gameSettings.immersive = parsed.immersive;
+      } catch (_) {}
+      syncSettingsUI();
+    }
+
+    function saveSettings() {
+      gameSettings.volume = Number(optVolume.value) || 80;
+      gameSettings.sensitivity = Number(optSensitivity.value) || 1.0;
+      gameSettings.graphics = optGraphics.value || 'medium';
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(gameSettings));
+      if (gameSettings.immersive) {
+        enterImmersiveLandscape();
+      }
+      settingsModal.classList.remove('open');
+    }
+
+    optVolume.addEventListener('input', () => {
+      valVolume.textContent = `${optVolume.value}%`;
+    });
+
+    optSensitivity.addEventListener('input', () => {
+      valSensitivity.textContent = `${Number(optSensitivity.value).toFixed(1)}x`;
+    });
+
+    optImmersiveToggle.addEventListener('click', () => {
+      gameSettings.immersive = !gameSettings.immersive;
+      syncSettingsUI();
+    });
+
+    openSettingsBtn.addEventListener('click', () => {
+      syncSettingsUI();
+      settingsModal.classList.add('open');
+    });
+
+    closeSettingsBtn.addEventListener('click', () => {
+      settingsModal.classList.remove('open');
+    });
+
+    saveSettingsBtn.addEventListener('click', saveSettings);
+
+    settingsModal.addEventListener('click', (e) => {
+      if (e.target === settingsModal) {
+        settingsModal.classList.remove('open');
+      }
+    });
 
     function getViewportSize() {
       if (isForcedRotated) {
@@ -673,6 +884,7 @@
         updateHudScale();
       }, 120);
     });
+    loadSettings();
     syncLandscapeMode();
     updateHudScale();
 
@@ -716,7 +928,7 @@
       progressFill.style.width = '100%';
       preloaderText.textContent = 'اكتمل التحميل';
       preloader.classList.add('done');
-      if (goImmersive) {
+      if (goImmersive && gameSettings.immersive) {
         enterImmersiveLandscape();
       }
     }
@@ -926,8 +1138,9 @@
 
       const nx = maxR ? dx / maxR : 0;
       const ny = maxR ? dy / maxR : 0;
-      playerXPercent = Math.max(10, Math.min(90, playerXPercent + nx * 1.4));
-      playerYPercent = Math.max(10, Math.min(90, playerYPercent + ny * 1.4));
+      const step = 1.4 * gameSettings.sensitivity;
+      playerXPercent = Math.max(10, Math.min(90, playerXPercent + nx * step));
+      playerYPercent = Math.max(10, Math.min(90, playerYPercent + ny * step));
       playerDot.style.left = `${playerXPercent}%`;
       playerDot.style.top = `${playerYPercent}%`;
     }
