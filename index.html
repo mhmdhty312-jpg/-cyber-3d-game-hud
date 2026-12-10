@@ -68,7 +68,6 @@
       pointer-events: none;
     }
 
-    /* شاشة ما قبل التحميل المتكيفة مع كل الهواتف */
     #preloader {
       position: absolute;
       inset: 0;
@@ -214,6 +213,23 @@
       pointer-events: none;
     }
 
+    .btn .fallback-icon {
+      display: none;
+      width: 56%;
+      height: 56%;
+      fill: #eaffff;
+      stroke: #eaffff;
+      pointer-events: none;
+    }
+
+    .btn.icon-failed img.custom-icon {
+      display: none;
+    }
+
+    .btn.icon-failed .fallback-icon {
+      display: block;
+    }
+
     #game-viewport.editing .hud-item {
       outline: 1.5px dashed var(--neon-amber);
       cursor: grab;
@@ -224,7 +240,6 @@
       z-index: 25;
     }
 
-    /* الخريطة المصغرة المتجاوبة */
     #minimap {
       top: calc(12px * var(--hud-scale) + var(--safe-y) * 0.35);
       left: calc(14px * var(--hud-scale) + var(--safe-x) * 0.35);
@@ -276,7 +291,6 @@
       transform: translate(-50%, -50%);
     }
 
-    /* عصا الحركة المتجاوبة */
     #joystick-zone {
       bottom: calc(24px * var(--hud-scale) + var(--safe-y) * 0.4);
       left: calc(28px * var(--hud-scale) + var(--safe-x) * 0.4);
@@ -299,7 +313,6 @@
       transform: translate(-50%, -50%);
     }
 
-    /* أزرار التحكم المتجاوبة بنسب دقيقة */
     #btn-fire {
       width: calc(78px * var(--hud-scale));
       height: calc(78px * var(--hud-scale));
@@ -514,6 +527,7 @@
 
       <button id="btn-emote" class="hud-item btn" data-label="زر الرقصات" aria-label="الرقصات">
         <img class="custom-icon" src="https://i.ibb.co/GQSWBKBk/1796887513307.png" alt="الرقصات" />
+        <svg class="fallback-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke-width="2"/><circle cx="9" cy="10" r="1.4"/><circle cx="15" cy="10" r="1.4"/><path d="M8.5 14.5c1 1.8 2.3 2.5 3.5 2.5s2.5-.7 3.5-2.5" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
 
       <div id="emote-menu">
@@ -532,10 +546,12 @@
 
       <button id="btn-crouch" class="hud-item btn" data-label="زر الانبطاح" aria-label="انبطاح">
         <img class="custom-icon" src="https://i.ibb.co/Zpg8MzJS/file-00000000121881f4a543f4eff536f785.png" alt="انبطاح" />
+        <svg class="fallback-icon" viewBox="0 0 24 24"><path d="M5 16h14v2H5zm3-4l4 2 5-3 1 1.8-6 3.7-5-2.5z"/></svg>
       </button>
 
       <button id="btn-jump" class="hud-item btn" data-label="زر القفز" aria-label="قفز">
         <img class="custom-icon" src="https://i.ibb.co/ccFhv5b0/1796887455602.png" alt="قفز" />
+        <svg class="fallback-icon" viewBox="0 0 24 24"><path d="M12 4l-6 6h4v8h4v-8h4l-6-6z"/></svg>
       </button>
 
       <button id="btn-aim" class="hud-item btn" data-label="زر التصويب" aria-label="تصويب">
@@ -544,6 +560,7 @@
 
       <button id="btn-fire" class="hud-item btn" data-label="زر إطلاق النار" aria-label="إطلاق النار">
         <img class="custom-icon" src="https://i.ibb.co/kV78WJQ1/1796887223911.png" alt="إطلاق النار" />
+        <svg class="fallback-icon" viewBox="0 0 24 24"><path d="M12 2c2.5 3.5 5 6 5 10a5 5 0 0 1-10 0c0-2.5 1.2-4.8 3-7-.2 1.8.6 3 2 3-.6-2.2 0-4.2 0-6z"/></svg>
       </button>
     </div>
 
@@ -580,6 +597,29 @@
     let isForcedRotated = false;
     let loaderFinished = false;
     let pctTimer = null;
+
+    // معالج موثوق لتحميل الصور المخصصة مع إعادة محاولة وبديل SVG عند تعذر الاتصال
+    document.querySelectorAll('img.custom-icon').forEach(img => {
+      const originalSrc = img.getAttribute('src');
+      let retried = false;
+
+      img.addEventListener('load', () => {
+        const parentBtn = img.closest('.btn');
+        if (parentBtn) parentBtn.classList.remove('icon-failed');
+      });
+
+      img.addEventListener('error', () => {
+        if (!retried) {
+          retried = true;
+          setTimeout(() => {
+            img.src = originalSrc + (originalSrc.includes('?') ? '&' : '?') + 'retry=' + Date.now();
+          }, 900);
+          return;
+        }
+        const parentBtn = img.closest('.btn');
+        if (parentBtn) parentBtn.classList.add('icon-failed');
+      });
+    });
 
     function setStatus(text) {
       statusBadge.textContent = 'الحالة: ' + text;
