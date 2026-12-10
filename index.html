@@ -74,9 +74,11 @@
       justify-content: flex-end;
       align-items: center;
       padding: 16px 24px;
-      background:
-        radial-gradient(circle at 50% 35%, rgba(181, 55, 242, 0.35), transparent 60%),
-        linear-gradient(160deg, #120726 0%, #091428 60%, #050a14 100%);
+      background-color: #090c1a;
+      background-image: url("https://i.ibb.co/dJXwMpHr/file-000000002d0c81f4acd84013f76fdf37.png");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
       overflow: hidden;
       transition: opacity 0.35s ease, visibility 0.35s ease;
     }
@@ -87,42 +89,27 @@
       pointer-events: none;
     }
 
-    #preloader-bg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center;
-      z-index: 1;
-    }
-
-    #preloader-bg:not([src]),
-    #preloader-bg[src=""] {
-      display: none;
-    }
-
     #preloader-scrim {
       position: absolute;
       inset: 0;
       background: linear-gradient(
         180deg,
-        rgba(6, 8, 22, 0.08) 0%,
-        rgba(6, 8, 22, 0.28) 55%,
+        rgba(6, 8, 22, 0.05) 0%,
+        rgba(6, 8, 22, 0.25) 55%,
         rgba(5, 8, 20, 0.88) 100%
       );
-      z-index: 2;
+      z-index: 1;
     }
 
     #preloader-ui {
       position: relative;
-      z-index: 3;
+      z-index: 2;
       width: 100%;
       max-width: 480px;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      background: rgba(8, 14, 28, 0.82);
+      background: rgba(8, 14, 28, 0.84);
       border: 1.5px solid rgba(255, 208, 0, 0.75);
       border-radius: 14px;
       padding: 10px 14px;
@@ -152,7 +139,7 @@
       height: 100%;
       border-radius: 999px;
       background: linear-gradient(90deg, var(--neon-amber), var(--neon-purple), var(--neon-cyan));
-      animation: fillBar 2s linear forwards;
+      animation: fillBar 3.5s linear forwards;
     }
 
     @keyframes fillBar {
@@ -471,7 +458,6 @@
 
   <div id="game-viewport">
     <div id="preloader" aria-label="جاري تحميل اللعبة">
-      <img id="preloader-bg" alt="" />
       <div id="preloader-scrim"></div>
       <div id="preloader-ui">
         <div id="preloader-header">
@@ -543,20 +529,19 @@
 
     <div id="debug-bar">
       <button id="toggle-car-proximity">محاكاة: اقتراب سيارة</button>
+      <button id="btn-replay-splash">🔄 شاشة التحميل</button>
     </div>
   </div>
 
   <script>
-    const SPLASH_IMAGE_URL = "https://i.ibb.co/dJXwMpHr/file-000000002d0c81f4acd84013f76fdf37.png";
-
-    const STORAGE_KEY = 'cyber_game_hud_v4';
+    const STORAGE_KEY = 'cyber_game_hud_v5';
     const viewport = document.getElementById('game-viewport');
     const preloader = document.getElementById('preloader');
-    const preloaderBg = document.getElementById('preloader-bg');
     const preloaderText = document.getElementById('preloader-text');
     const preloaderPercent = document.getElementById('preloader-percent');
     const progressFill = document.getElementById('progress-fill');
     const enterNowBtn = document.getElementById('btn-enter-now');
+    const replaySplashBtn = document.getElementById('btn-replay-splash');
     const statusBadge = document.getElementById('status-badge');
     const editModeBtn = document.getElementById('btn-edit-mode');
     const editorPanel = document.getElementById('editor-panel');
@@ -568,17 +553,13 @@
     const minimap = document.getElementById('minimap');
     const pin = document.getElementById('waypoint-pin');
 
-    if (SPLASH_IMAGE_URL) {
-      preloaderBg.src = SPLASH_IMAGE_URL;
-      preloaderBg.onerror = () => preloaderBg.removeAttribute('src');
-    }
-
     let isEditing = false;
     let selectedEl = null;
     let nearCar = false;
     let inCar = false;
     let isForcedRotated = false;
     let loaderFinished = false;
+    let pctTimer = null;
 
     function setStatus(text) {
       statusBadge.textContent = 'الحالة: ' + text;
@@ -587,6 +568,7 @@
     function finishPreloader() {
       if (loaderFinished) return;
       loaderFinished = true;
+      clearInterval(pctTimer);
       progressFill.style.animation = 'none';
       progressFill.style.width = '100%';
       preloaderPercent.textContent = '100%';
@@ -594,22 +576,35 @@
       preloader.classList.add('done');
     }
 
-    enterNowBtn.addEventListener('click', finishPreloader);
-    progressFill.addEventListener('animationend', () => setTimeout(finishPreloader, 150));
+    function startPreloader() {
+      loaderFinished = false;
+      clearInterval(pctTimer);
+      preloader.classList.remove('done');
+      preloaderText.textContent = 'جاري تجهيز موارد اللعبة...';
+      preloaderPercent.textContent = '0%';
+      progressFill.style.animation = 'none';
+      progressFill.style.width = '0%';
+      void progressFill.offsetWidth;
+      progressFill.style.animation = 'fillBar 3.5s linear forwards';
 
-    let pct = 0;
-    const pctTimer = setInterval(() => {
-      if (loaderFinished) {
-        clearInterval(pctTimer);
-        return;
-      }
-      pct = Math.min(100, pct + 25);
-      preloaderPercent.textContent = pct + '%';
-      if (pct >= 100) {
-        clearInterval(pctTimer);
-        setTimeout(finishPreloader, 200);
-      }
-    }, 500);
+      let pct = 0;
+      pctTimer = setInterval(() => {
+        if (loaderFinished) {
+          clearInterval(pctTimer);
+          return;
+        }
+        pct = Math.min(100, pct + 20);
+        preloaderPercent.textContent = pct + '%';
+        if (pct >= 100) {
+          clearInterval(pctTimer);
+          setTimeout(finishPreloader, 200);
+        }
+      }, 700);
+    }
+
+    enterNowBtn.addEventListener('click', finishPreloader);
+    replaySplashBtn.addEventListener('click', startPreloader);
+    progressFill.addEventListener('animationend', () => setTimeout(finishPreloader, 150));
 
     function applyForcedLandscape() {
       const portrait = window.innerHeight > window.innerWidth;
@@ -629,6 +624,7 @@
 
     applyForcedLandscape();
     loadLayout();
+    startPreloader();
     window.addEventListener('resize', applyForcedLandscape);
 
     function normalizePositionsToPixels() {
