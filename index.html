@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>واجهة تحكم مستقبلية - وضع أفقي فقط</title>
+  <title>واجهة تحكم مستقبلية - وضع أفقي غامر</title>
   <style>
     :root {
       --neon-cyan: #00f5ff;
@@ -512,8 +512,6 @@
     </div>
 
     <div id="top-bar">
-      <div id="status-badge" class="pill">الحالة: جاهز</div>
-      <button id="btn-rotate-view" class="pill" type="button">🔄 تدوير الشاشة</button>
       <button id="btn-edit-mode" class="pill" type="button">✏️ تعديل الأزرار</button>
     </div>
 
@@ -577,7 +575,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'cyber_game_hud_landscape_only_v1';
+    const STORAGE_KEY = 'cyber_game_hud_immersive_landscape_v1';
     const viewport = document.getElementById('game-viewport');
     const preloader = document.getElementById('preloader');
     const preloaderText = document.getElementById('preloader-text');
@@ -585,8 +583,6 @@
     const progressFill = document.getElementById('progress-fill');
     const enterNowBtn = document.getElementById('btn-enter-now');
     const replaySplashBtn = document.getElementById('btn-replay-splash');
-    const rotateViewBtn = document.getElementById('btn-rotate-view');
-    const statusBadge = document.getElementById('status-badge');
     const editModeBtn = document.getElementById('btn-edit-mode');
     const editorPanel = document.getElementById('editor-panel');
     const selectedLabel = document.getElementById('selected-label');
@@ -616,10 +612,6 @@
     let playerXPercent = 50;
     let playerYPercent = 50;
 
-    function setStatus(text) {
-      statusBadge.textContent = `الحالة: ${text}`;
-    }
-
     function getViewportSize() {
       if (isForcedRotated) {
         return {
@@ -643,7 +635,6 @@
     function applyForcedRotation(state) {
       isForcedRotated = Boolean(state);
       viewport.classList.toggle('forced-landscape', isForcedRotated);
-      rotateViewBtn.classList.toggle('active', isForcedRotated);
       updateHudScale();
     }
 
@@ -652,10 +643,25 @@
       applyForcedRotation(shouldRotate);
     }
 
-    rotateViewBtn.addEventListener('click', () => {
-      applyForcedRotation(!isForcedRotated);
-      setStatus(isForcedRotated ? 'وضع أفقي قسري' : 'وضع أفقي طبيعي');
-    });
+    async function enterImmersiveLandscape() {
+      syncLandscapeMode();
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        }
+      } catch (_) {}
+
+      try {
+        if (screen.orientation && typeof screen.orientation.lock === 'function') {
+          await screen.orientation.lock('landscape');
+        }
+      } catch (_) {}
+
+      setTimeout(() => {
+        syncLandscapeMode();
+        updateHudScale();
+      }, 120);
+    }
 
     window.addEventListener('resize', () => {
       syncLandscapeMode();
@@ -699,7 +705,7 @@
       }
     });
 
-    function finishPreloader() {
+    function finishPreloader(goImmersive = true) {
       if (loaderFinished) return;
       loaderFinished = true;
       if (pctTimer) {
@@ -710,6 +716,9 @@
       progressFill.style.width = '100%';
       preloaderText.textContent = 'اكتمل التحميل';
       preloader.classList.add('done');
+      if (goImmersive) {
+        enterImmersiveLandscape();
+      }
     }
 
     function startPreloader(durationMs = 2000) {
@@ -730,19 +739,17 @@
         preloaderPercent.textContent = `${pct}%`;
         progressFill.style.width = `${pct}%`;
         if (pct >= 100) {
-          finishPreloader();
+          finishPreloader(true);
         }
       }, 50);
     }
 
     enterNowBtn.addEventListener('click', () => {
-      finishPreloader();
-      setStatus('دخول مباشر');
+      finishPreloader(true);
     });
 
     replaySplashBtn.addEventListener('click', () => {
       startPreloader(2000);
-      setStatus('إعادة شاشة التحميل');
     });
 
     startPreloader(2000);
@@ -768,9 +775,6 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
         const saved = JSON.parse(raw);
-        if (typeof saved.forcedRotated === 'boolean') {
-          applyForcedRotation(saved.forcedRotated);
-        }
         if (saved.items && typeof saved.items === 'object') {
           getHudItems().forEach((el) => {
             const cfg = saved.items[el.id];
@@ -803,10 +807,8 @@
         };
       });
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        forcedRotated: isForcedRotated,
         items: itemsData
       }));
-      setStatus('تم حفظ التخطيط');
     }
 
     function resetLayoutToDefault() {
@@ -821,7 +823,6 @@
         delete el.dataset.customScale;
       });
       selectHudItem(null);
-      setStatus('تمت استعادة الافتراضي');
     }
 
     editModeBtn.addEventListener('click', () => {
@@ -831,9 +832,6 @@
       editorPanel.classList.toggle('open', isEditing);
       if (!isEditing) {
         selectHudItem(null);
-        setStatus('جاهز');
-      } else {
-        setStatus('وضع تعديل الأزرار');
       }
     });
 
@@ -843,7 +841,6 @@
       const next = Math.min(1.65, Number((current + 0.1).toFixed(2)));
       selectedEl.dataset.customScale = String(next);
       selectedEl.style.transform = `scale(${next})`;
-      setStatus(`تكبير (${next}x)`);
     });
 
     document.getElementById('btn-size-down').addEventListener('click', () => {
@@ -852,7 +849,6 @@
       const next = Math.max(0.65, Number((current - 0.1).toFixed(2)));
       selectedEl.dataset.customScale = String(next);
       selectedEl.style.transform = `scale(${next})`;
-      setStatus(`تصغير (${next}x)`);
     });
 
     document.getElementById('btn-save-layout').addEventListener('click', saveLayoutToStorage);
@@ -909,7 +905,6 @@
       if (e && e.pointerId !== joyPointerId) return;
       joyPointerId = null;
       joystickKnob.style.transform = 'translate(-50%, -50%)';
-      if (!isEditing) setStatus(inCar ? 'قيادة السيارة' : 'جاهز');
     }
 
     joystickZone.addEventListener('pointerup', releaseJoystick);
@@ -935,17 +930,12 @@
       playerYPercent = Math.max(10, Math.min(90, playerYPercent + ny * 1.4));
       playerDot.style.left = `${playerXPercent}%`;
       playerDot.style.top = `${playerYPercent}%`;
-
-      if (Math.hypot(nx, ny) > 0.2) {
-        setStatus(inCar ? 'قيادة السيارة' : 'حركة نشطة');
-      }
     }
 
     minimap.addEventListener('click', (e) => {
       if (isEditing) return;
       if (!minimap.classList.contains('expanded')) {
         minimap.classList.add('expanded');
-        setStatus('الخريطة مكبرة - اختر وجهة');
         return;
       }
       const rect = minimap.getBoundingClientRect();
@@ -955,7 +945,6 @@
       pin.style.left = `${px}%`;
       pin.style.top = `${py}%`;
       minimap.classList.remove('expanded');
-      setStatus(`وجهة محددة (${Math.round(px)}%, ${Math.round(py)}%)`);
     });
 
     emoteBtn.addEventListener('click', (e) => {
@@ -966,9 +955,7 @@
 
     document.querySelectorAll('.emote-item').forEach((item) => {
       item.addEventListener('click', () => {
-        const emoteName = item.dataset.emote || item.textContent.trim();
         emoteMenu.classList.remove('open');
-        setStatus(`تنفيذ: ${emoteName}`);
       });
     });
 
@@ -989,7 +976,6 @@
       }
       toggleCarBtn.classList.toggle('active', nearCar);
       syncCarButton();
-      setStatus(nearCar ? 'اقتراب من سيارة' : 'ابتعاد عن السيارة');
     });
 
     carBtn.addEventListener('click', () => {
@@ -997,13 +983,11 @@
       inCar = !inCar;
       carBtn.classList.toggle('pressed', inCar);
       syncCarButton();
-      setStatus(inCar ? 'داخل السيارة' : 'خروج من السيارة');
     });
 
     fireBtn.addEventListener('pointerdown', () => {
       if (isEditing) return;
       fireBtn.classList.add('pressed');
-      setStatus('إطلاق نار');
     });
     fireBtn.addEventListener('pointerup', () => fireBtn.classList.remove('pressed'));
     fireBtn.addEventListener('pointercancel', () => fireBtn.classList.remove('pressed'));
@@ -1012,21 +996,18 @@
       if (isEditing) return;
       isAiming = !isAiming;
       aimBtn.classList.toggle('pressed', isAiming);
-      setStatus(isAiming ? 'وضع التصويب' : 'إلغاء التصويب');
     });
 
     jumpBtn.addEventListener('click', () => {
       if (isEditing) return;
       jumpBtn.classList.add('pressed');
       setTimeout(() => jumpBtn.classList.remove('pressed'), 180);
-      setStatus('قفز');
     });
 
     crouchBtn.addEventListener('click', () => {
       if (isEditing) return;
       isCrouching = !isCrouching;
       crouchBtn.classList.toggle('pressed', isCrouching);
-      setStatus(isCrouching ? 'وضع الانبطاح' : 'وقوف');
     });
 
     applyLayoutFromStorage();
